@@ -8,7 +8,22 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<div id="entrada" hidden>
+  <h1>Minha casa, nossa alegria</h1>
+  <p class="sub" id="eSub">Quem está entrando?</p>
+  <div id="etapa1">
+    <div class="carro" id="carro" aria-label="Escolha seu personagem"></div>
+    <p id="eNome" class="eNome">&nbsp;</p>
+    <form id="fEntrar">
+      <label class="sr" for="inNome">Seu nome</label>
+      <input id="inNome" autocomplete="name" placeholder="Digite seu nome (ex.: Isa Santos)" required>
+      <button class="pri" id="bEntrar">Entrar</button>
+      <p id="eMsg" class="eMsg" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<header id="topo">
   <h1>Minha casa, nossa alegria</h1>
   <p>Tudo o que falta para a casa nova, cômodo por cômodo.</p>
   <div class="prog" role="progressbar" aria-label="Progresso"><div id="barra"></div></div>
@@ -50,6 +65,13 @@
     <div class="acoes"><button type="button" id="cancela" class="ghost">Cancelar</button><button class="pri">Salvar item</button></div>
   </form>
 </dialog>
+<div id="flut" hidden>
+  <button id="flutBtn" aria-label="Meu perfil"><img id="flutImg" alt=""><span id="flutNome"></span></button>
+  <div id="flutMenu" hidden>
+    <button id="bTroca">Trocar personagem</button>
+    <button id="bSair">Sair</button>
+  </div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

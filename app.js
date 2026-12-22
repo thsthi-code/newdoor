@@ -134,3 +134,87 @@ $("#arq").onchange = async e => {
 };
 setInterval(() => { if (modo === "servidor" && !pend && !$("#dlg").open) carregar(false); }, 15000); // atualiza quando outra pessoa edita
 carregar(true);
+
+// ===== PERFIS (tela de entrada + avatar flutuante) =====
+const AVATARES = [
+  ["homem-de-ferro", "Homem de Ferro"], ["homem-aranha", "Homem-Aranha"], ["gwen", "Gwen"],
+  ["wanda", "Wanda"], ["loki", "Loki"], ["thanos", "Thanos"],
+  ["doutor-destino", "Doutor Destino"], ["silhueta", "Misterioso"]
+];
+const CHAVE_PERFIL = "casa-nova-perfil";
+let perfil = null, escolhido = AVATARES[0][0], trocando = false;
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const img = id => `avatares/${id}.webp`;
+
+function montarCarrossel() {
+  const c = $("#carro");
+  c.innerHTML = AVATARES.map(([id, n]) => `<button type="button" class="av" data-id="${id}" aria-label="${esc(n)}"><img src="${img(id)}" alt="" draggable="false"></button>`).join("");
+  c.onclick = e => { const b = e.target.closest(".av"); if (b) escolher(b.dataset.id, true); };
+  let t; c.onscroll = () => { clearTimeout(t); t = setTimeout(() => {
+    const mid = c.getBoundingClientRect().left + c.clientWidth / 2;
+    let best = null, d = 1e9;
+    c.querySelectorAll(".av").forEach(b => { const r = b.getBoundingClientRect(), x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; best = b; } });
+    if (best) escolher(best.dataset.id, false);
+  }, 80); };
+  // arrastar com o mouse no PC
+  let down = false, x0 = 0, s0 = 0;
+  c.onmousedown = e => { down = true; x0 = e.pageX; s0 = c.scrollLeft; c.style.scrollSnapType = "none"; };
+  window.addEventListener("mouseup", () => { if (down) { down = false; c.style.scrollSnapType = ""; } });
+  c.onmousemove = e => { if (down) c.scrollLeft = s0 - (e.pageX - x0); };
+}
+function escolher(id, rolar) {
+  escolhido = id;
+  document.querySelectorAll(".av").forEach(b => b.classList.toggle("sel", b.dataset.id === id));
+  $("#eNome").textContent = AVATARES.find(a => a[0] === id)[1];
+  if (rolar) document.querySelector(`.av[data-id="${id}"]`).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+}
+
+function mostrarEntrada(troca) {
+  trocando = !!troca;
+  document.body.classList.add("noPerfil");
+  $("#flut").hidden = true; $("#entrada").hidden = false;
+  $("#eSub").textContent = troca ? "Escolha outro personagem" : "Quem está entrando?";
+  $("#inNome").value = troca && perfil ? perfil.nome : "";
+  $("#inNome").readOnly = !!troca;
+  $("#eMsg").textContent = "";
+  montarCarrossel();
+  escolher(troca && perfil ? perfil.avatar : escolhido, true);
+}
+function entrar(p) {
+  perfil = p; localStorage.setItem(CHAVE_PERFIL, JSON.stringify(p));
+  document.body.classList.remove("noPerfil");
+  $("#entrada").hidden = true; $("#flut").hidden = false;
+  $("#flutImg").src = img(p.avatar); $("#flutNome").textContent = p.nome.split(" ")[0];
+}
+
+async function api(acao, dados) {
+  const r = await fetch(URL_SCRIPT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao, ...dados }) });
+  return r.json();
+}
+$("#fEntrar").onsubmit = async e => {
+  e.preventDefault();
+  const nome = $("#inNome").value.trim().replace(/\s+/g, " "), btn = $("#bEntrar");
+  if (nome.length < 2) return;
+  btn.disabled = true; $("#eMsg").textContent = "Entrando…";
+  try {
+    if (!URL_SCRIPT.startsWith("https://")) { entrar({ nome, avatar: escolhido }); return; } // sem planilha: só neste aparelho
+    const chave = norm(nome);
+    if (trocando) {
+      const j = await api("perfil_trocar", { chave, nome, avatar: escolhido });
+      if (!j.ok) throw 0; entrar({ nome, avatar: escolhido }); return;
+    }
+    const j = await api("perfil_entrar", { chave, nome, avatar: escolhido });
+    if (!j.ok) throw 0;
+    entrar({ nome: j.nome, avatar: j.avatar });   // já existia: usa o personagem salvo
+  } catch { $("#eMsg").textContent = "Não consegui conectar. Verifique a internet e tente de novo."; }
+  finally { btn.disabled = false; }
+};
+$("#flutBtn").onclick = () => $("#flutMenu").hidden = !$("#flutMenu").hidden;
+$("#bTroca").onclick = () => { $("#flutMenu").hidden = true; mostrarEntrada(true); };
+$("#bSair").onclick = () => { localStorage.removeItem(CHAVE_PERFIL); perfil = null; $("#flutMenu").hidden = true; mostrarEntrada(false); };
+document.addEventListener("click", e => { if (!e.target.closest("#flut")) $("#flutMenu").hidden = true; });
+
+(function iniciarPerfil() {
+  let p = null; try { p = JSON.parse(localStorage.getItem(CHAVE_PERFIL)); } catch {}
+  if (p && p.nome && AVATARES.some(a => a[0] === p.avatar)) entrar(p); else mostrarEntrada(false);
+})();

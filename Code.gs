@@ -33,7 +33,9 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const itens = JSON.parse(e.postData.contents);
+    const corpo = JSON.parse(e.postData.contents);
+    if (corpo && corpo.acao) return perfil_(corpo);
+    const itens = corpo;
     if (!Array.isArray(itens)) return resposta_({ ok: false });
     const sh = aba_();
     sh.clearContents();
@@ -46,4 +48,24 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ===== Perfis: aba "Perfis" com chave (nome sem acento/maiúscula), nome e avatar =====
+function perfil_(c) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName("Perfis");
+  if (!sh) { sh = ss.insertSheet("Perfis"); sh.appendRow(["chave", "nome", "avatar"]); sh.setFrozenRows(1); }
+  const v = sh.getDataRange().getValues();
+  let linha = -1;
+  for (let i = 1; i < v.length; i++) if (String(v[i][0]) === c.chave) { linha = i + 1; break; }
+  if (c.acao === "perfil_entrar") {
+    if (linha > 0) return resposta_({ ok: true, nome: String(v[linha - 1][1]), avatar: String(v[linha - 1][2]) });
+    sh.appendRow([c.chave, c.nome, c.avatar]);
+    return resposta_({ ok: true, nome: c.nome, avatar: c.avatar });
+  }
+  if (c.acao === "perfil_trocar") {
+    if (linha > 0) sh.getRange(linha, 3).setValue(c.avatar); else sh.appendRow([c.chave, c.nome, c.avatar]);
+    return resposta_({ ok: true });
+  }
+  return resposta_({ ok: false });
 }
