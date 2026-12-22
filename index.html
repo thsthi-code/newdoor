@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18283B">
+<title>Minha casa, nossa alegria</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Minha casa, nossa alegria</h1>
+  <p>Tudo o que falta para a casa nova, cômodo por cômodo.</p>
+  <div class="prog" role="progressbar" aria-label="Progresso"><div id="barra"></div></div>
+  <div class="stats">
+    <div><b id="sOk">0/0</b>comprados</div>
+    <div><b id="sPct">0%</b>concluído</div>
+    <div><b id="sGasto">R$ 0</b>já gasto</div>
+    <div><b id="sTotal">R$ 0</b>previsto</div>
+  </div>
+</header>
+<main>
+  <div class="tools">
+    <input id="busca" type="search" placeholder="Buscar item" aria-label="Buscar item">
+    <select id="fComodo" aria-label="Filtrar por cômodo"></select>
+    <div class="chips" id="chips">
+      <button data-s="todos" class="on">Todos</button>
+      <button data-s="faltam">Faltam</button>
+      <button data-s="comprados">Comprados</button>
+    </div>
+  </div>
+  <div id="lista"></div>
+  <p id="vazio" hidden>Nenhum item encontrado. Toque em + para adicionar.</p>
+</main>
+<footer>
+  <span id="status">Carregando…</span>
+  <span><button id="bExp" class="ghost">Exportar backup</button>
+  <button id="bImp" class="ghost">Importar</button></span>
+  <input id="arq" type="file" accept=".json" hidden>
+</footer>
+<button id="fab" aria-label="Adicionar item">+</button>
+<dialog id="dlg">
+  <form id="form">
+    <h2 id="dTitulo">Novo item</h2>
+    <label>Nome<input name="nome" required></label>
+    <label>Cômodo<input name="comodo" list="comodos" required><datalist id="comodos"></datalist></label>
+    <label>Preço (R$)<input name="preco" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <label>Link da loja<input name="link" type="url" placeholder="https://"></label>
+    <label>Observação<textarea name="obs" rows="2"></textarea></label>
+    <div class="acoes"><button type="button" id="cancela" class="ghost">Cancelar</button><button class="pri">Salvar item</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
