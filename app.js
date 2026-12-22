@@ -1,4 +1,4 @@
-// ===== LISTA PADRÃO (edite à vontade) — só vale na primeira vez que abrir =====
+// ===== LISTA PADRÃO (edite à vontade) — só vacle na primeira vez que abrir =====
 const PADRAO = {
   "Sala": ["Sofá","TV","Hack da sala","Manta para sofá","Cortina sala","Tapete sala"],
   "Home office": ["Computador Thiago","Computador Isa","Mesa para computador","PS4"],
@@ -144,7 +144,7 @@ const AVATARES = [
 const CHAVE_PERFIL = "casa-nova-perfil";
 let perfil = null, escolhido = AVATARES[0][0], trocando = false;
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-const img = id => `avatares/${id}.webp`;
+const img = id => `${id}.webp`;
 
 function montarCarrossel() {
   const c = $("#carro");
