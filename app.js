@@ -144,7 +144,7 @@ const AVATARES = [
 const CHAVE_PERFIL = "casa-nova-perfil";
 let perfil = null, escolhido = AVATARES[0][0], trocando = false;
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-const img = id => `${id}.webp`;
+const img = id => AV_IMG[id];
 
 function montarCarrossel() {
   const c = $("#carro");
